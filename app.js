@@ -885,6 +885,33 @@
     vv.addEventListener('resize', fit);
     vv.addEventListener('scroll', fit);
     fit();
+
+    // Diagnóstico: abrir com ?debug para ver as medidas do ecrã.
+    if (new URLSearchParams(location.search).has('debug')) {
+      const probe = el('div');
+      probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none';
+      const box = el('div');
+      box.style.cssText = 'position:fixed;left:4px;top:60px;z-index:99;background:rgba(200,0,0,.85);color:#fff;font:12px/1.3 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';
+      document.body.append(probe, box);
+      const show = () => {
+        const a = appEl.getBoundingClientRect();
+        const c = $('composer').getBoundingClientRect();
+        box.textContent = [
+          'inner ' + innerWidth + 'x' + innerHeight,
+          'client ' + document.documentElement.clientHeight,
+          'vv h ' + vv.height.toFixed(1) + ' top ' + vv.offsetTop.toFixed(1) + ' pageTop ' + vv.pageTop.toFixed(1),
+          'scrollY ' + scrollY,
+          'fixedBottom ' + probe.getBoundingClientRect().bottom.toFixed(1),
+          'app ' + a.top.toFixed(1) + '..' + a.bottom.toFixed(1),
+          'composer bottom ' + c.bottom.toFixed(1),
+          'screen ' + screen.height,
+        ].join('\n');
+      };
+      vv.addEventListener('resize', show);
+      vv.addEventListener('scroll', show);
+      addEventListener('scroll', show);
+      setInterval(show, 500);
+    }
   }
 
   // Ecrã inicial
