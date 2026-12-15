@@ -878,19 +878,28 @@
     const fit = () => {
       const box = $('messages');
       const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-      const kb = screen.height - vv.height > 300;
-      // Safari no iPhone (iOS 26), com o teclado aberto, desloca a página
-      // (offsetTop) mas mostra essa mesma altura a mais por baixo da área
-      // visível que reporta. Somar o deslocamento encosta a barra de escrita
-      // à barra do Safari, sem espaço vazio.
-      const h = vv.height + (kb ? vv.offsetTop : 0);
-      document.documentElement.style.setProperty('--vv-height', h + 'px');
-      document.documentElement.style.setProperty('--vv-top', vv.offsetTop + 'px');
-      document.documentElement.classList.toggle('kb-open', kb);
+      // A app fica presa ao topo da área visível e o fundo fica no ponto
+      // mais alto entre o fim da área visível e o fim da janela (onde o
+      // navegador põe a sua própria barra). Assim funciona tanto nos
+      // navegadores que tapam a página com o teclado (iOS antigo) como nos
+      // que encolhem a janela (Android, iOS 26), sem números fixos.
+      const root = document.documentElement;
+      const zoomed = vv.scale > 1.01;
+      const top = zoomed ? 0 : Math.max(0, vv.offsetTop);
+      const layoutH = root.clientHeight;
+      const inset = zoomed ? 0 : Math.max(0, layoutH - vv.height - vv.offsetTop);
+      root.style.setProperty('--vv-top', top + 'px');
+      root.style.setProperty('--kb-inset', inset + 'px');
+      root.classList.toggle('kb-open', !zoomed && screen.height - vv.height > 250);
       if (atBottom) box.scrollTop = box.scrollHeight;
     };
-    vv.addEventListener('resize', fit);
-    vv.addEventListener('scroll', fit);
+    let frame = 0;
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); }); };
+    vv.addEventListener('resize', schedule);
+    vv.addEventListener('scroll', schedule);
+    addEventListener('resize', schedule);
+    document.addEventListener('focusin', schedule);
+    document.addEventListener('focusout', () => setTimeout(schedule, 50));
     fit();
 
     // Diagnóstico: abrir com ?debug para ver as medidas do ecrã.
@@ -906,6 +915,7 @@
         box.textContent = [
           'inner ' + innerWidth + 'x' + innerHeight,
           'client ' + document.documentElement.clientHeight,
+          'inset ' + getComputedStyle(document.documentElement).getPropertyValue('--kb-inset'),
           'vv h ' + vv.height.toFixed(1) + ' top ' + vv.offsetTop.toFixed(1) + ' pageTop ' + vv.pageTop.toFixed(1),
           'scrollY ' + scrollY,
           'fixedBottom ' + probe.getBoundingClientRect().bottom.toFixed(1),

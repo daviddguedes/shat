@@ -156,8 +156,7 @@ svg { width: 24px; height: 24px; fill: currentColor; }
   position: fixed;
   left: 0; right: 0;
   top: var(--vv-top, 0px);
-  height: 100%;
-  height: var(--vv-height, 100dvh);
+  bottom: var(--kb-inset, 0px);
 }
 .sidebar {
   width: 360px;
