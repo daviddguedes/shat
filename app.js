@@ -878,9 +878,15 @@
     const fit = () => {
       const box = $('messages');
       const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-      document.documentElement.style.setProperty('--vv-height', vv.height + 'px');
+      const kb = screen.height - vv.height > 300;
+      // Safari no iPhone (iOS 26), com o teclado aberto, desloca a página
+      // (offsetTop) mas mostra essa mesma altura a mais por baixo da área
+      // visível que reporta. Somar o deslocamento encosta a barra de escrita
+      // à barra do Safari, sem espaço vazio.
+      const h = vv.height + (kb ? vv.offsetTop : 0);
+      document.documentElement.style.setProperty('--vv-height', h + 'px');
       document.documentElement.style.setProperty('--vv-top', vv.offsetTop + 'px');
-      document.documentElement.classList.toggle('kb-open', screen.height - vv.height > 300);
+      document.documentElement.classList.toggle('kb-open', kb);
       if (atBottom) box.scrollTop = box.scrollHeight;
     };
     vv.addEventListener('resize', fit);
