@@ -215,7 +215,7 @@ svg { width: 24px; height: 24px; fill: currentColor; }
 .net.ok { color: var(--accent); }
 .net.bad { color: var(--danger); }
 
-.chat-list { list-style: none; margin: 0; padding: 0 8px; overflow-y: auto; flex: 1; }
+.chat-list { overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 8px; overflow-y: auto; flex: 1; }
 .chat-item {
   display: flex;
   align-items: center;

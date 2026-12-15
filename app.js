@@ -945,6 +945,30 @@
     }
   }
 
+  // Arrastar o dedo só faz scroll de zonas com scroll (mensagens, lista,
+  // janelas, caixa de texto longa). Tudo o resto fica parado: sem isto o
+  // Safari arrasta a página inteira quando o teclado está aberto.
+  let touchY = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) touchY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return; // deixar o zoom com dois dedos
+    const dy = e.touches[0].clientY - touchY; // > 0: dedo para baixo (scroll para cima)
+    let node = e.target instanceof Element ? e.target : null;
+    while (node && node !== document.body) {
+      const st = getComputedStyle(node);
+      if (/(auto|scroll)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        const atTop = node.scrollTop <= 0;
+        const atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+        if ((dy > 0 && atTop) || (dy < 0 && atBottom)) break; // chegou ao limite
+        return; // esta zona pode fazer scroll: deixar
+      }
+      node = node.parentElement;
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
   // Ecrã inicial
   if (parseInvite(location.hash)) {
     $('welcome-invite').hidden = false;
