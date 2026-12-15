@@ -869,6 +869,23 @@
     if (state.peer) { try { state.peer.destroy(); } catch (e) { /* ignorar */ } }
   });
 
+  // iPhone/Safari: o teclado não encolhe a página, só a área visível.
+  // Ajustar a app à área visível para o cabeçalho e a caixa de texto ficarem
+  // sempre no sítio certo, sem espaço em branco por cima do teclado.
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      const box = $('messages');
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      document.documentElement.style.setProperty('--vv-height', vv.height + 'px');
+      document.documentElement.style.setProperty('--vv-top', vv.offsetTop + 'px');
+      if (atBottom) box.scrollTop = box.scrollHeight;
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+  }
+
   // Ecrã inicial
   if (parseInvite(location.hash)) {
     $('welcome-invite').hidden = false;

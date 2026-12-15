@@ -148,7 +148,14 @@ svg { width: 24px; height: 24px; fill: currentColor; }
 .welcome-points li { margin-bottom: 6px; }
 
 /* ---------- Layout ---------- */
-.app { display: flex; height: 100%; height: 100dvh; }
+.app {
+  display: flex;
+  position: fixed;
+  left: 0; right: 0;
+  top: var(--vv-top, 0px);
+  height: 100%;
+  height: var(--vv-height, 100dvh);
+}
 .sidebar {
   width: 360px;
   flex: none;
