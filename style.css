@@ -66,7 +66,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 /* Por trás da barra do Safari (endereço e setas) que aparece por cima do
    teclado no iPhone: mostrar o fundo da conversa em vez de branco. */
-html.in-app, html.in-app body { background: var(--chat-bg-2); }
+html.in-app, html.in-app body { background: var(--side-bg); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 svg { width: 24px; height: 24px; fill: currentColor; }
@@ -506,6 +506,34 @@ svg { width: 24px; height: 24px; fill: currentColor; }
   .composer { padding-left: 8px; padding-right: 8px; }
   .messages { padding-left: 8px; padding-right: 8px; }
   .bubble { max-width: 85%; }
-  .composer-box { min-height: 48px; }
-  .send-btn { width: 48px; height: 48px; }
+  /* Barra de escrita sólida, como nas apps de chat do telemóvel: continua
+     sem corte para a zona da barra do Safari por cima do teclado. */
+  .composer {
+    background: var(--side-bg);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+  html.kb-open .composer { padding-bottom: 6px; }
+  .composer-box {
+    min-height: 40px;
+    box-shadow: none;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0 14px;
+    background: var(--bg);
+  }
+  .composer textarea { padding: 8px 0; }
+  .send-btn { width: 40px; height: 40px; box-shadow: none; }
+  .send-btn svg { width: 22px; height: 22px; }
+  .closed-bar {
+    margin: 0;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid var(--border);
+    background: var(--side-bg);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
 }

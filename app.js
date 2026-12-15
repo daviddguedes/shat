@@ -880,6 +880,7 @@
       const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
       document.documentElement.style.setProperty('--vv-height', vv.height + 'px');
       document.documentElement.style.setProperty('--vv-top', vv.offsetTop + 'px');
+      document.documentElement.classList.toggle('kb-open', screen.height - vv.height > 300);
       if (atBottom) box.scrollTop = box.scrollHeight;
     };
     vv.addEventListener('resize', fit);
