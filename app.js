@@ -835,6 +835,10 @@
       $('composer').requestSubmit();
     }
   });
+  // Tocar no botão de enviar não tira o foco da caixa de texto: o teclado
+  // fica aberto e o Safari não volta a deslocar a página (evita o "salto").
+  $('send-btn').addEventListener('pointerdown', (e) => { if (document.activeElement === input) e.preventDefault(); });
+  $('send-btn').addEventListener('mousedown', (e) => { if (document.activeElement === input) e.preventDefault(); });
   $('composer').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value;
@@ -842,7 +846,7 @@
     sendMessage(text);
     input.value = '';
     autosize();
-    if (coarse) input.focus();
+    if (coarse && document.activeElement !== input) input.focus({ preventScroll: true });
   });
 
   // Ao voltar ao separador, limpar não lidas da conversa aberta.
@@ -905,7 +909,9 @@
     vv.addEventListener('resize', schedule);
     vv.addEventListener('scroll', schedule);
     addEventListener('resize', schedule);
-    addEventListener('scroll', schedule);
+    // Repor de imediato (sem esperar pelo próximo frame) para não se ver o salto.
+    addEventListener('scroll', () => { if (window.scrollY) fit(); schedule(); });
+    vv.addEventListener('scroll', () => { if (window.scrollY) fit(); });
     document.addEventListener('focusin', schedule);
     document.addEventListener('focusout', () => setTimeout(schedule, 50));
     fit();
