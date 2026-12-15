@@ -885,6 +885,13 @@
       // que encolhem a janela (Android, iOS 26), sem números fixos.
       const root = document.documentElement;
       const zoomed = vv.scale > 1.01;
+      // A página nunca deve ter scroll: se o navegador a deslocou para
+      // mostrar a caixa de texto, voltar ao topo (a app já se ajusta sozinha).
+      if (!zoomed && (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop)) {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
       const top = zoomed ? 0 : Math.max(0, vv.offsetTop);
       const layoutH = root.clientHeight;
       const inset = zoomed ? 0 : Math.max(0, layoutH - vv.height - vv.offsetTop);
@@ -898,6 +905,7 @@
     vv.addEventListener('resize', schedule);
     vv.addEventListener('scroll', schedule);
     addEventListener('resize', schedule);
+    addEventListener('scroll', schedule);
     document.addEventListener('focusin', schedule);
     document.addEventListener('focusout', () => setTimeout(schedule, 50));
     fit();

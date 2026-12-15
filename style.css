@@ -61,7 +61,14 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
+  /* A página em si nunca faz scroll (só a lista e as mensagens). Sem isto,
+     o Safari do iPhone desloca a página inteira quando o teclado abre e
+     deixa um espaço vazio entre a caixa de texto e o teclado. */
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: none;
 }
+html { overflow: hidden; overscroll-behavior: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 /* Por trás da barra do Safari (endereço e setas) que aparece por cima do
