@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Shat</title>
+  <meta name="description" content="Shat: conversas que não ficam guardadas em lado nenhum. Tudo vive na memória do navegador.">
+  <meta name="theme-color" content="#3390ec">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ecrã de boas-vindas -->
+  <section id="welcome" class="welcome">
+    <div class="welcome-card">
+      <img class="welcome-logo" src="icon.svg" alt="" width="96" height="96">
+      <h1>Shat</h1>
+      <p class="welcome-sub">Conversas que não ficam guardadas.</p>
+      <p id="welcome-invite" class="welcome-invite" hidden>Foste convidado para uma conversa.</p>
+      <form id="welcome-form" autocomplete="off">
+        <label for="name-input" class="sr-only">O teu nome</label>
+        <input id="name-input" class="field" type="text" maxlength="32" placeholder="O teu nome" required autofocus>
+        <button type="submit" class="btn-primary" id="welcome-btn">Começar</button>
+      </form>
+      <ul class="welcome-points">
+        <li>Nada fica num servidor: as mensagens vão direto de navegador para navegador.</li>
+        <li>Tudo vive só na memória desta página.</li>
+        <li>Fechaste ou atualizaste a página? Tudo desaparece.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <header class="side-header">
+        <div class="me">
+          <div id="me-avatar" class="avatar avatar-sm"></div>
+          <div class="me-text">
+            <div class="me-name" id="me-name"></div>
+            <div class="net" id="net-status">A ligar…</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="new-chat-btn" title="Nova conversa" aria-label="Nova conversa">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        </button>
+      </header>
+      <ul id="chat-list" class="chat-list"></ul>
+      <div id="list-empty" class="list-empty">
+        <p>Ainda não tens conversas.</p>
+        <button class="btn-primary" id="empty-new-btn">Criar conversa</button>
+        <p class="hint">Depois partilha o link com quem quiseres.</p>
+      </div>
+      <footer class="side-footer">
+        <svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        <span>Nada é guardado. Se atualizares a página, tudo desaparece.</span>
+      </footer>
+    </aside>
+
+    <main class="chat" id="chat">
+      <div class="chat-empty" id="chat-empty">
+        <span class="pill">Escolhe uma conversa ou cria uma nova</span>
+      </div>
+
+      <header class="chat-header" id="chat-header" hidden>
+        <button class="icon-btn back-btn" id="back-btn" aria-label="Voltar">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <button class="chat-title" id="chat-title-btn">
+          <div class="avatar" id="chat-avatar"></div>
+          <div class="chat-title-text">
+            <div class="chat-name" id="chat-name"></div>
+            <div class="chat-status" id="chat-status"></div>
+          </div>
+        </button>
+        <button class="icon-btn" id="invite-btn" title="Convidar" aria-label="Convidar">
+          <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </button>
+        <button class="icon-btn" id="info-btn" title="Informação" aria-label="Informação">
+          <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+        </button>
+      </header>
+
+      <div class="messages" id="messages" hidden></div>
+
+      <form class="composer" id="composer" hidden autocomplete="off">
+        <div class="composer-box">
+          <textarea id="msg-input" rows="1" maxlength="4000" placeholder="Mensagem"></textarea>
+        </div>
+        <button type="submit" class="send-btn" id="send-btn" aria-label="Enviar">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </form>
+      <div class="closed-bar" id="closed-bar" hidden></div>
+    </main>
+  </div>
+
+  <!-- Janelas -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal-new" hidden role="dialog" aria-labelledby="new-title">
+      <h2 id="new-title">Nova conversa</h2>
+      <form id="new-form" autocomplete="off">
+        <input id="new-name" class="field" type="text" maxlength="40" placeholder="Nome da conversa" required>
+        <div class="modal-actions">
+          <button type="button" class="btn-text" data-close>Cancelar</button>
+          <button type="submit" class="btn-text strong">Criar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal" id="modal-invite" hidden role="dialog" aria-labelledby="invite-title">
+      <h2 id="invite-title">Convidar para a conversa</h2>
+      <p class="modal-text">Envia este link a quem quiseres. Funciona enquanto <b id="invite-host"></b> tiver o Shat aberto.</p>
+      <div class="link-box" id="invite-link"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-text" data-close>Fechar</button>
+        <button type="button" class="btn-text" id="share-btn" hidden>Partilhar</button>
+        <button type="button" class="btn-text strong" id="copy-btn">Copiar link</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-info" hidden role="dialog" aria-labelledby="info-title">
+      <div class="info-head">
+        <div class="avatar avatar-lg" id="info-avatar"></div>
+        <div>
+          <h2 id="info-title"></h2>
+          <div class="chat-status" id="info-sub"></div>
+        </div>
+      </div>
+      <h3 class="info-section">Membros</h3>
+      <ul class="member-list" id="member-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-text danger" id="leave-btn"></button>
+        <button type="button" class="btn-text strong" data-close>Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

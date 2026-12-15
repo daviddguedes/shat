@@ -1,0 +1,10 @@
+{
+  "name": "Shat",
+  "short_name": "Shat",
+  "description": "Conversas que não ficam guardadas.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3390ec",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
