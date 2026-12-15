@@ -64,6 +64,9 @@ body {
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
+/* Por trás da barra do Safari (endereço e setas) que aparece por cima do
+   teclado no iPhone: mostrar o fundo da conversa em vez de branco. */
+html.in-app, html.in-app body { background: var(--chat-bg-2); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 svg { width: 24px; height: 24px; fill: currentColor; }

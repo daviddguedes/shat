@@ -544,7 +544,7 @@
     const t = typingText(chat);
     if (t) return { text: t, accent: true };
     const n = chat.members.size;
-    if (n <= 1) return { text: 'à espera de alguém… convida com o link', accent: false };
+    if (n <= 1) return { text: 'à espera de alguém…', accent: false };
     return { text: n + ' membros', accent: false };
   }
 
@@ -772,6 +772,7 @@
     state.me.name = name;
     $('welcome').hidden = true;
     appEl.hidden = false;
+    document.documentElement.classList.add('in-app');
     $('me-name').textContent = name;
     renderList();
     renderChat();
