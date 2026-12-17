@@ -81,6 +81,7 @@
     order: [],        // keys, mais recente primeiro
     active: null,
     pendingJoins: [], // convites à espera de a ligação ficar pronta
+    waking: false,    // true enquanto o servidor de sinalização acorda
   };
 
   // Convite no link: #j=<idDoAnfitrião>.<idDaConversa>
@@ -94,25 +95,73 @@
   const mobile = () => matchMedia('(max-width: 760px)').matches;
 
   // ---------- Ligação PeerJS ----------
+  // Servidor de sinalização próprio (pasta server/, alojado no Render).
+  // Só serve para os navegadores se encontrarem: nunca vê as mensagens.
+  const SIGNAL = { host: 'shat-signal.onrender.com', port: 443, path: '/', secure: true, key: 'shat' };
+  // Servidores STUN/TURN usados pelo WebRTC para atravessar routers.
+  // TURN só é usado quando a ligação direta falha e só reencaminha dados já cifrados.
+  const ICE_SERVERS = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+  ];
+
   let reconnectDelay = 1000;
-  function peerOptions() {
-    const opts = { debug: 0 };
+  function signalServer() {
     // Só em desenvolvimento local é possível apontar para outro servidor de sinalização.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) {
       const p = new URLSearchParams(location.search);
       const srv = p.get('server');
       if (srv) {
         const [host, port] = srv.split(':');
-        Object.assign(opts, { host, port: Number(port) || 9000, path: p.get('path') || '/', secure: false });
+        return { host, port: Number(port) || 9000, path: p.get('path') || '/', secure: false, key: SIGNAL.key };
       }
-      if (p.get('debug')) opts.debug = 3;
     }
+    return SIGNAL;
+  }
+  function peerOptions() {
+    const opts = { debug: 0, ...signalServer(), config: { iceServers: ICE_SERVERS } };
+    if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('debug')) opts.debug = 3;
     return opts;
+  }
+
+  // O plano gratuito do Render adormece o servidor ao fim de 15 minutos sem uso.
+  // Antes de ligar, pedimos a página inicial do servidor até ele responder
+  // (acordá-lo pode demorar até um minuto). Começa logo ao abrir a página.
+  let serverAwake = null;
+  function wakeServer() {
+    if (serverAwake) return serverAwake;
+    const s = signalServer();
+    const url = (s.secure ? 'https://' : 'http://') + s.host + ':' + s.port + s.path;
+    serverAwake = (async () => {
+      const started = Date.now();
+      for (;;) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 15000);
+        try {
+          const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal, credentials: 'omit' });
+          const info = r.ok ? await r.json() : null;
+          if (info && /peerjs/i.test(String(info.name))) return;
+        } catch (e) { /* ainda a acordar */ }
+        finally { clearTimeout(t); }
+        state.waking = Date.now() - started > 120000 ? 'slow' : true;
+        if (state.peer && !state.peerReady) setNet(state.waking === 'slow' ? 'bad' : 'connecting');
+        await new Promise((res) => setTimeout(res, 2000));
+      }
+    })();
+    serverAwake.then(() => { state.waking = false; });
+    return serverAwake;
   }
 
   function startPeer() {
     state.me.id = 'shat-' + randHex(8);
-    const peer = new Peer(state.me.id, peerOptions());
+    state.peer = { destroyed: false, destroy() { this.destroyed = true; } };
+    setNet('connecting');
+    const placeholder = state.peer;
+    wakeServer().then(() => { if (!placeholder.destroyed) openPeer(state.me.id); });
+  }
+
+  function openPeer(id) {
+    const peer = new Peer(id, peerOptions());
     state.peer = peer;
     setNet('connecting');
 
@@ -147,7 +196,8 @@
       if (type === 'unavailable-id') {
         // Muito improvável: o id aleatório já existe. Recomeçar com outro.
         peer.destroy();
-        startPeer();
+        state.me.id = 'shat-' + randHex(8);
+        openPeer(state.me.id);
         return;
       }
       if (type === 'browser-incompatible') {
@@ -169,7 +219,9 @@
   function setNet(kind, text) {
     const n = $('net-status');
     n.className = 'net' + (kind === 'ok' ? ' ok' : kind === 'bad' ? ' bad' : '');
-    n.textContent = text || (kind === 'ok' ? 'online' : 'A ligar…');
+    n.textContent = text || (kind === 'ok' ? 'online'
+      : state.waking === 'slow' ? 'Servidor indisponível. A tentar…'
+      : state.waking ? 'A acordar o servidor…' : 'A ligar…');
   }
 
   // ---------- Conversas ----------
@@ -763,6 +815,9 @@
     if (!ids.length) ul.append(el('li', 'm-role', 'Ninguém ligado.'));
     $('leave-btn').textContent = chat.isHost ? 'Terminar conversa' : (chat.status === 'closed' ? 'Apagar conversa' : 'Sair da conversa');
   }
+
+  // Acordar o servidor enquanto a pessoa escreve o nome.
+  wakeServer();
 
   // ---------- Eventos da interface ----------
   $('welcome-form').addEventListener('submit', (e) => {

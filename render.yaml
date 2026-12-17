@@ -1,0 +1,20 @@
+# Blueprint do Render: servidor de sinalização do Shat (plano gratuito).
+services:
+  - type: web
+    name: shat-signal
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: node index.js
+    healthCheckPath: /
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://daviddguedes.github.io
+      - key: NODE_VERSION
+        value: "22"
